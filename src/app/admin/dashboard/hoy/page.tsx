@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { prepareImage } from "@/lib/utils/prepareImage";
 import { FoodtruckItem, FoodtruckCategory, FOODTRUCK_CATEGORY_LABELS, MenuItem } from "@/types";
 import { formatPriceShort } from "@/lib/utils/formatPrice";
 
@@ -103,11 +104,20 @@ export default function AdminHoyPage() {
     setImagePreview("");
   }
 
-  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    setUploading(true);
+    try {
+      const prepared = await prepareImage(file);
+      setImageFile(prepared);
+      setImagePreview(URL.createObjectURL(prepared));
+    } catch (err) {
+      alert(`No se pudo leer la foto: ${err instanceof Error ? err.message : "formato no soportado"}. Prueba con otra o haz una captura.`);
+      e.target.value = "";
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function uploadImage(itemId: string): Promise<string | null> {
