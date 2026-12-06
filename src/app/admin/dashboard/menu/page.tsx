@@ -103,7 +103,10 @@ export default function AdminMenuPage() {
       .from("menu-images")
       .upload(path, imageFile, { upsert: true });
     setUploading(false);
-    if (error || !data) return null;
+    if (error || !data) {
+      alert(`No se pudo subir la foto: ${error?.message ?? "error desconocido"}. Inténtalo de nuevo.`);
+      return null;
+    }
     const { data: urlData } = supabase.storage.from("menu-images").getPublicUrl(data.path);
     return urlData.publicUrl;
   }
@@ -136,9 +139,12 @@ export default function AdminMenuPage() {
         .eq("id", panel.id)
         .select()
         .single();
-      if (!error && data) {
-        setItems((prev) => prev.map((i) => (i.id === panel.id ? (data as MenuItem) : i)));
+      if (error || !data) {
+        alert(`No se pudo guardar: ${error?.message ?? "error desconocido"}`);
+        setSaving(false);
+        return;
       }
+      setItems((prev) => prev.map((i) => (i.id === panel.id ? (data as MenuItem) : i)));
     } else {
       // INSERT new
       const maxSort = items.length > 0 ? Math.max(...items.map((i) => i.sort_order)) + 1 : 0;

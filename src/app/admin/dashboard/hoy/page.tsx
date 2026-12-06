@@ -119,7 +119,10 @@ export default function AdminHoyPage() {
       .from("menu-images")
       .upload(path, imageFile, { upsert: true });
     setUploading(false);
-    if (error || !data) return null;
+    if (error || !data) {
+      alert(`No se pudo subir la foto: ${error?.message ?? "error desconocido"}. Inténtalo de nuevo.`);
+      return null;
+    }
     const { data: urlData } = supabase.storage.from("menu-images").getPublicUrl(data.path);
     return urlData.publicUrl;
   }
